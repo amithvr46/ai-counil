@@ -91,3 +91,7 @@ hand, which costs nothing. Everything else on this list is polish by comparison.
   point tool ("I worked professionally on Snowflake") gets no equivalent
   intelligent expression. General across platforms, specific to platforms. Open
   design question, deliberately not decided.
+- **`test_cancel_after_completion_is_404` is flaky.** Failed once in a full-suite
+  run on 2026-08-22 and passed on three isolated re-runs and a full re-run
+  immediately after. Timing-dependent, not a regression — recorded so the next
+  person to see it does not go looking for a cause in unrelated work.
