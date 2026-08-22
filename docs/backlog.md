@@ -55,20 +55,32 @@ prioritise findings when it cannot address them all, and whether "advisory"
 should mean "drop first". Do not touch this without evidence from real usage
 that the resume is materially worse for it.
 
-## 3. The finding that matters more than either of the above
+## 3. RESOLVED — the reviewer is blind to the career sources
 
-The same trace shows `would_submit: false` with **12 blocking review findings**,
-most classed `Interview defensibility / truthfulness` and scoped to *entire
-roles*, plus `Truthfulness / keyword stuffing — Skills, all categories`.
+Superseded by the manual acceptance review of 2026-08-22. Two corrections to
+what was written here first: the count was **9 blocking, 5 major, 1 minor**, not
+12 blocking — a miscount on my part. And the question of whether the reviewer
+over-fires or the draft over-claims is no longer open.
 
-The reviewer runs on the opposite provider and has no stake in the draft. Either
-it is over-firing, or the draft genuinely over-claims. Both matter and neither is
-established — the resume text was deliberately not read during this
-investigation.
+**The reviewer over-fires, systematically, from one cause.** `review()` builds
+its prompt from `confirmed.terms` — a flat list of technology and domain names —
+and never receives `self._sources_blob`. `select()` and `draft()` both get it.
+The mechanical checker gets `sources` and uses `directly_supported()` to clear
+precisely this class of finding. So the model reviewer is the only stage judging
+truthfulness without the evidence, and it is the stage whose verdict gates the
+correction pass.
 
-**This is the highest-value open item.** Before the output is used for real
-applications it is worth reading one generated resume against these findings by
-hand, which costs nothing. Everything else on this list is polish by comparison.
+All 9 blocking findings were checked line by line against the master resume. All
+9 are over-fired: employers, titles, dates and degrees; the Wells Fargo section
+in full; the Fidelity section in full; AT&T; Comcast; the skills capability
+terms; and every "unsupported outcome" — all verbatim in the master resume the
+reviewer was not shown.
+
+The correction pass then obeyed them and deleted true, verified, JD-relevant
+material from the final artifact. See `docs/review-evidence-defect.md`.
+
+**This is the highest-value open item and it is now specified rather than
+suspected.** Fix nothing else in the resume workflow before it.
 
 ## 4. Recorded but not done
 
@@ -87,6 +99,11 @@ hand, which costs nothing. Everything else on this list is polish by comparison.
 - **Projects are unplanned.** `ExperienceSelection` has no `projects` field and
   `resume_select.v1` never mentions them, so whether a Technical Projects section
   appears is uncontrolled draft-stage variance. Closing it means a schema change.
+  **Correction:** in the run examined it was not variance. The section was
+  present in the draft and the correction pass deleted it, obeying a blocking
+  finding that said the project "is not established by the confirmed context" —
+  a finding that is false, since the project is in the master resume and its
+  repository is this one. Same root cause as §3; do not treat as separate.
 - **`PLATFORM_TECHNOLOGIES` is a closed set of seven.** A user statement about a
   point tool ("I worked professionally on Snowflake") gets no equivalent
   intelligent expression. General across platforms, specific to platforms. Open
