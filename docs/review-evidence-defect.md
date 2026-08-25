@@ -109,12 +109,39 @@ risk propagating that same invention into the most-read section of the document.
 Correct sequencing: fix the asymmetry, re-observe, then decide whether the
 advisory still fires at all. Do not patch it on its own.
 
-## Recommendation
+## Fixed — approved and implemented 2026-08-22
 
-One narrow change, at the same shared boundary the mechanical checker already
-uses: **give `review()` the career sources, and give `correct()` them too.**
-Nothing else in the resume workflow should be touched until it is done and
-observed — every other open item is downstream of this one, and several may
-disappear when it lands.
+`_evidence_block()` is now the shared header for every stage that judges truth.
+`review()` and `correct()` both receive it. Ordering is deliberate: sources
+first, vocabulary second, with the vocabulary labelled an index rather than a
+boundary — a reader given the list first treats it as the latter, which is the
+whole failure in one sentence.
 
-Not started. Requires approval per principles §15.
+Prompts advanced to `resume_review.v3` and `resume_correct.v3`, so the step rows
+attribute before and after to exact versions. The reviewer is told that
+"unsupported" means unsupported *by the source material*, and that a blocking
+finding it cannot substantiate costs the candidate verified experience. The
+corrector is given the four-way distinction it previously could not make:
+genuinely unsupported, supported-but-flagged-in-error, style, and invented
+relationship — and explicit permission to decline a finding the sources
+contradict.
+
+No new stage, no new provider, no new call, one revision maximum unchanged.
+
+### What is and is not deterministic
+
+Deterministic, and asserted by test: the evidence reaches both stages, and the
+vocabulary is labelled. `tests/test_review_evidence.py::test_0` is the negative
+control — it proves none of the denied facts could ever have appeared in the old
+input, without which the rest of the file would be vacuous.
+
+**Not deterministic: the reviewer's conclusions.** It is still a model, and no
+test here can prove it will now clear a verified bullet. What has been removed is
+the *cause* — it was previously structurally incapable of doing anything else.
+
+A deterministic backstop exists if a future real run still over-fires: reuse
+`directly_supported()` to downgrade a blocking truthfulness finding whose
+section's bullets the sources already establish. Not built — it needs
+finding-location-to-section matching that is fuzzy on real reviewer output, and
+the cause should be observed as fixed before a second mechanism is added on top
+of it. Proposal only.

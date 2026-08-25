@@ -158,7 +158,7 @@ async def test_a_clean_draft_is_not_revised_just_because_it_could_be():
         sections=[SectionAssessment(section="Acme", tells_the_story=True)],
     )
 
-    result = await workflow.correct(_draft(), [], clean, trace)
+    result = await workflow.correct(_draft(), [], clean, _confirmed(), trace)
 
     assert result is not None
     assert drafter.calls == []
@@ -197,7 +197,7 @@ async def test_an_incoherent_section_earns_the_one_correction():
         ],
     )
 
-    result = await workflow.correct(_draft(), [], review, trace)
+    result = await workflow.correct(_draft(), [], review, _confirmed(), trace)
 
     assert len(drafter.calls) == 1  # exactly one, never a loop
     assert result.roles[0].bullets == corrected.roles[0].bullets
@@ -222,7 +222,7 @@ async def test_the_correction_is_told_which_elements_are_missing():
                           location="Acme", problem="thin", fix="expand from context")
         ],
     )
-    await workflow.correct(_draft(), [], review, _Trace())
+    await workflow.correct(_draft(), [], review, _confirmed(), _Trace())
 
     sent = drafter.calls[0]["messages"][-1]["content"]
     assert "Acme: unclear — operations, outcome" in sent
@@ -268,7 +268,7 @@ async def test_a_correction_that_invents_a_gap_technology_is_discarded(monkeypat
     trace = _Trace()
 
     before = workflow.check(original, analysis, confirmed)
-    corrected = await workflow.correct(original, [], _incoherent_review(), trace)
+    corrected = await workflow.correct(original, [], _incoherent_review(), confirmed, trace)
     after = workflow.check(corrected, analysis, confirmed)
 
     # The correction really did introduce a gap technology...

@@ -178,6 +178,61 @@ def _merge_denials(stored: list | None, instruction: Instruction) -> list[Denied
 RECENT_SECTIONS = 2
 
 
+# --------------------------------------------------------------- evidence
+#
+# Every stage that judges whether a statement is TRUE must see the same
+# evidence. That was not the case, and the asymmetry was expensive.
+#
+# `select` and `draft` received the career sources. The mechanical checker
+# received them and used `directly_supported()` to clear exactly this class of
+# finding. The model reviewer received `confirmed.terms` — a flat list of
+# technology and domain names — and nothing else, so it could not verify an
+# employer, a title, a date or a degree, and correctly reported that it could
+# not. Nine of nine blocking findings on the real acceptance run were of that
+# shape. The correction pass, which also had no sources, could not challenge a
+# single one, so it obeyed them and deleted true, established material from the
+# document.
+#
+# These two functions exist as module-level pure functions rather than inline
+# f-strings so a test can assert what each stage is actually given. The defect
+# was invisible precisely because nothing could see the prompt.
+
+
+def _evidence_block(sources_blob: str, confirmed: ConfirmedExperience) -> str:
+    """The shared header for every stage that judges truth.
+
+    The ordering is deliberate: sources first, vocabulary second. The
+    vocabulary is an INDEX of technology names, not the boundary of what is
+    established, and a reader given it first treats it as the latter.
+    """
+    return (
+        "CAREER SOURCE MATERIAL — the evidence. Everything here is established "
+        "and may be relied on: employers, titles, dates, locations, degrees, "
+        "responsibilities, projects and outcomes.\n"
+        f"{sources_blob or '(no career source documents were supplied)'}\n\n"
+        "CONFIRMED TECHNOLOGY VOCABULARY — an index of technology and domain "
+        "names drawn from the sources above. It is a lookup aid, NOT the "
+        "boundary of what is established, and absence from this list is not "
+        "evidence of anything:\n"
+        f"{', '.join(sorted(confirmed.terms))}\n"
+    )
+
+
+def review_user_message(
+    jd_text: str,
+    analysis: JDAnalysis,
+    draft: ResumeDraft,
+    confirmed: ConfirmedExperience,
+    sources_blob: str,
+) -> str:
+    return (
+        f"{_evidence_block(sources_blob, confirmed)}\n"
+        f"GAP TECHNOLOGIES (must not appear): {', '.join(analysis.gaps) or 'none'}\n\n"
+        f"RESUME UNDER REVIEW:\n{draft.model_dump_json(indent=2)}\n\n"
+        f"JOB DESCRIPTION:\n{jd_text}"
+    )
+
+
 def _section_writing(draft: ResumeDraft) -> list[dict]:
     """Amendment B2/B3 at the scope they were written for.
 
@@ -395,6 +450,12 @@ class ResumeWorkflow:
         self.review_provider = review_provider
         self.flagship_models = flagship_models
         self.cheap_models = cheap_models
+        # `run()` fills these in. Initialised here so a stage invoked directly
+        # degrades to "no evidence supplied" rather than AttributeError — the
+        # evidence block says so in words, which is honest, where a crash or a
+        # silently missing header is not.
+        self._sources_blob: str = ""
+        self._instruction: Instruction = parse_instruction(None)
 
     # ---------------------------------------------------------------- calls
 
@@ -570,11 +631,8 @@ class ResumeWorkflow:
     # -------------------------------------------------------------- stage 4
 
     async def review(self, jd_text, analysis, draft, confirmed, trace) -> ReviewReport | None:
-        user = (
-            f"CONFIRMED CAREER CONTEXT: {', '.join(sorted(confirmed.terms))}\n"
-            f"GAP TECHNOLOGIES (must not appear): {', '.join(analysis.gaps) or 'none'}\n\n"
-            f"RESUME UNDER REVIEW:\n{draft.model_dump_json(indent=2)}\n\n"
-            f"JOB DESCRIPTION:\n{jd_text}"
+        user = review_user_message(
+            jd_text, analysis, draft, confirmed, self._sources_blob
         )
         return await self._call(
             trace,
@@ -670,7 +728,7 @@ class ResumeWorkflow:
 
     # -------------------------------------------------------------- stage 6
 
-    async def correct(self, draft, findings, review, trace) -> ResumeDraft:
+    async def correct(self, draft, findings, review, confirmed, trace) -> ResumeDraft:
         """At most one bounded pass, and only when something was actually found.
 
         A revision budget existing is not a reason to spend it (Amendment B).
@@ -697,6 +755,7 @@ class ResumeWorkflow:
         violations = [f for f in findings if not f["class"].endswith("_ADVISORY")]
         advisories = [f for f in findings if f["class"].endswith("_ADVISORY")]
         user = (
+            f"{_evidence_block(self._sources_blob, confirmed)}\n"
             f"DRAFT:\n{draft.model_dump_json(indent=2)}\n\n"
             f"MECHANICAL VIOLATIONS (not negotiable):\n"
             + _render(violations)
@@ -803,7 +862,7 @@ class ResumeWorkflow:
         review = await review_task
         trace.record("mechanical_check", findings=len(findings))
 
-        corrected = await self.correct(draft, findings, review, trace)
+        corrected = await self.correct(draft, findings, review, confirmed, trace)
         # The comma rule is deterministic, so enforce it deterministically
         # rather than hoping the correction pass obeyed it.
         corrected = enforce_style(corrected)

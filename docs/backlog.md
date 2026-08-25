@@ -79,8 +79,11 @@ reviewer was not shown.
 The correction pass then obeyed them and deleted true, verified, JD-relevant
 material from the final artifact. See `docs/review-evidence-defect.md`.
 
-**This is the highest-value open item and it is now specified rather than
-suspected.** Fix nothing else in the resume workflow before it.
+**Fixed 2026-08-22.** `review()` and `correct()` now receive the career sources
+through a shared evidence block; prompts advanced to v3. The cause is gone and
+asserted by test. The reviewer's conclusions are still a model's and remain
+unobserved — the next real run is what confirms it. See
+`docs/review-evidence-defect.md`.
 
 ## 4. Recorded but not done
 
