@@ -733,3 +733,126 @@ platform appeared ANYWHERE in the draft, so one older section containing it
 satisfied the gate and the current role was never reconsidered. It now
 evaluates the current and immediately previous sections, and asks for a
 different aspect of the platform rather than a restatement.
+
+---
+
+# Amendment C — the uploaded resume is evidence, not a template
+
+**Status: RECORDED 2026-08-22. NOT APPROVED FOR IMPLEMENTATION.**
+
+Recorded per principles §15 so it is not lost. No code implements it. It is not
+to be implemented until the evidence-asymmetry patch (`80ce369`, `b06c024`) has
+been reviewed and this amendment is explicitly approved.
+
+## C1. The division of authority
+
+Three separate questions, three separate owners. Most of the confusion this
+amendment resolves came from collapsing them.
+
+    the JD              controls RELEVANCE and EMPHASIS
+    career truth        controls WHAT MAY BE CLAIMED
+    Council             controls CONSTRUCTION and PRESENTATION
+
+The uploaded resume answers the second question. It does not answer the other
+two, and it has been treated as though it answered all three.
+
+**Its bullet allocation and technology emphasis are not frozen.** They are one
+author's presentation of the career for one purpose, at one time. A tailored
+resume is a different document for a different reader, and reconstructing it is
+the product, not a liberty taken with the source.
+
+## C2. Missing or underrepresented established experience
+
+The JD strongly requires a platform. The user has established professional
+experience with it. The uploaded resume barely mentions it in any employment
+bullet.
+
+Adding the name to Skills is not the answer. Council inspects the **current role
+first, then the immediately previous or recent role**, and decides intelligently
+whether to:
+
+- strengthen an existing relevant bullet
+- incorporate the established experience into an existing bullet
+- add a small number of new, well-constructed experience bullets
+- replace or de-emphasise less relevant bullets where space and relevance require
+
+The current and recent sections should **collectively** demonstrate genuine
+engineering experience with the JD-relevant technology.
+
+One to two strong points per appropriate recent role is a reasonable target where
+the experience is materially important to the JD. **It is not a quota.** One
+excellent bullet beats two weak ones, and a section with no honest place for the
+experience keeps none. Never the same bullet in two roles: different roles
+demonstrate different aspects of the experience.
+
+## C3. Retargeting toward another established platform
+
+The uploaded resume emphasises one cloud. The JD emphasises another the user has
+also established professionally. Council may substantially retarget: reduce the
+less relevant emphasis, keep what serves a multi-cloud story, strengthen existing
+bullets for the target, construct additional realistic ones, restructure recent
+experience so the target is properly demonstrated, and foreground it in the
+summary and skills.
+
+**This is semantic reconstruction, not search-and-replace.** Swapping one cloud's
+name for another's is the failure mode, not the mechanism. A platform-specific
+architecture does not become a different platform's architecture because the JD
+asks for one — the underlying work has to be described as it actually was on the
+platform being claimed, or it is fiction with a true noun in it.
+
+## C4. What an explicit statement authorises
+
+> "I worked professionally on GCP; add points where needed."
+> "I have professional AWS experience; tailor this resume toward AWS."
+
+Such a statement establishes **broad professional experience** with that platform
+and authorises Council to construct realistic experience-level content
+appropriate to the user's established background, seniority, surrounding role
+context and the target JD.
+
+The user must not have to dictate every bullet or enumerate routine platform
+activity. Performing that construction is what the product is for.
+
+## C5. Hard boundaries — unchanged
+
+This authority is downstream of establishment, never a substitute for it.
+
+    JD asks for X  ->  the user has X          is FALSE and stays false.
+
+The technology must first be established by an authoritative career source or an
+explicit user statement. Explicit denials and contradictions remain hard
+boundaries and outrank every relevance argument in this amendment.
+
+Still never invented: unrelated technologies, metrics, employers, projects,
+scale, or experience contradicting what the sources say. A5 is unchanged —
+a coherent retargeted story is not permission to connect technologies no source
+connects, and where C3's reconstruction pull and A5's restraint conflict, **A5
+wins**.
+
+## C6. The test
+
+A recruiter or hiring manager must not see:
+
+> "An Azure resume with AWS keywords pasted into it."
+
+They should see:
+
+> "An experienced Cloud/DevOps engineer whose most relevant genuine experience
+> has been selected, constructed and presented for this role."
+
+Equally for every established platform, orchestration, IaC, delivery and
+observability experience. The rule is general; nothing in it is specific to a
+named cloud, employer or tool, and no implementation of it may be.
+
+## C7. Relationship to what exists
+
+`_unexpressed_platforms` already implements a narrow slice of C2: it fires when a
+user-stated, JD-emphasised platform is missing from the current or recent
+section. C2 is broader — it covers reallocation and de-emphasis, which nothing
+currently does — and C3 is unimplemented entirely.
+
+`ExperienceSelection` is where C2 and C3 belong. It already decides per-role
+bullet budgets and what to deprioritise, which is exactly the reallocation
+authority this amendment describes; it just has never been told the uploaded
+resume's own allocation is not binding. That is the likely narrow shape of the
+work, and it is a design note, not an approved plan.
