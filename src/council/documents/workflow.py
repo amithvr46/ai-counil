@@ -205,7 +205,7 @@ def _evidence_block(sources_blob: str, confirmed: ConfirmedExperience) -> str:
     vocabulary is an INDEX of technology names, not the boundary of what is
     established, and a reader given it first treats it as the latter.
     """
-    return (
+    block = (
         "CAREER SOURCE MATERIAL — the evidence. Everything here is established "
         "and may be relied on: employers, titles, dates, locations, degrees, "
         "responsibilities, projects and outcomes.\n"
@@ -216,6 +216,28 @@ def _evidence_block(sources_blob: str, confirmed: ConfirmedExperience) -> str:
         "evidence of anything:\n"
         f"{', '.join(sorted(confirmed.terms))}\n"
     )
+    # The denial line travels WITH the sources, always, and it is the one
+    # exception to "everything above is established".
+    #
+    # Handing over the source text opened a hole that did not exist while these
+    # stages were blind: a career source can mention a technology the user has
+    # since explicitly denied, and a header saying everything here may be relied
+    # on would read as licensing it. `_career_context` carries this line for the
+    # writing stages; the judging stages never saw it, because they never saw
+    # sources either. They do now.
+    if confirmed.denied:
+        denied = "; ".join(
+            f"{d.term} ({d.kind.replace('_', ' ')})"
+            for d in sorted(confirmed.denied.values(), key=lambda d: d.term)
+        )
+        block += (
+            "\nEXPLICITLY DENIED BY THE USER — the one exception to the source "
+            "material above. These are NOT experience even where a source "
+            "mentions them, and must never appear as skills, bullets or summary "
+            "claims, no matter how strongly the job description asks for them: "
+            f"{denied}\n"
+        )
+    return block
 
 
 def review_user_message(

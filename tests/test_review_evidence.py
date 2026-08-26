@@ -319,3 +319,47 @@ def test_the_corrector_is_told_a_finding_is_not_self_justifying():
     assert "not self-justifying" in correct.lower()
     assert "flagged in error" in correct.lower()
     assert "Leave the text as it is" in correct
+
+
+# ------------------------------------------------------ denials travel along
+
+
+def test_9_a_denial_travels_with_the_sources():
+    """A hole the evidence fix itself opened, closed in the same patch.
+
+    While the judging stages were blind, a career source mentioning a denied
+    technology could not reach them. Now the source text does — under a header
+    saying everything in it may be relied on. Without the denial line that
+    header reads as licensing the very thing the user ruled out.
+
+    `_career_context` has always carried this for the writing stages. The
+    judging stages never had it because they never had sources.
+    """
+    from council.documents.profile import Denied
+    from council.documents.workflow import _evidence_block, _sources_blob
+
+    mentions_harness = dict(SOURCES[0])
+    mentions_harness["text"] = MASTER + "\n- Ran Harness delivery pipelines.\n"
+    confirmed = assemble_confirmed(
+        CareerProfile(),
+        [mentions_harness],
+        denials=[Denied(term="harness", kind="never_used", statement="")],
+    )
+
+    block = _evidence_block(_sources_blob([mentions_harness]), confirmed)
+
+    # The source text is present, denial and all — it is evidence, not fiction.
+    assert "Harness delivery pipelines" in block
+    # And so is the one line that stops it reading as permission.
+    assert "EXPLICITLY DENIED BY THE USER" in block
+    assert "harness (never used)" in block
+    assert "harness" not in confirmed.terms
+
+
+def test_9b_no_denial_means_no_denial_line():
+    """The block stays quiet when there is nothing to say. A standing warning
+    about denials that do not exist is noise the model has to discount."""
+    from council.documents.workflow import _evidence_block, _sources_blob
+
+    block = _evidence_block(_sources_blob(SOURCES), _confirmed())
+    assert "EXPLICITLY DENIED" not in block
